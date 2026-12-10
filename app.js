@@ -197,13 +197,27 @@ document.addEventListener('keydown', e => {
     [/logk\(n\/M\)/g, '로그 케이의 엠 분의 엔'], [/logk/g, '로그 케이'], [/mlogm/g, '엠 로그 엠'], [/mlogn/g, '엠 로그 엔'], [/log n!/g, '로그 엔 팩토리얼'], [/n!/g, '엔 팩토리얼'], [/logn/g, '로그 엔'], [/k²n/g, '케이 제곱 엔'], [/n²/g, '엔 제곱'], [/n³/g, '엔 세제곱'], [/2ⁿ/g, '2의 엔 제곱'],
     [/n\(n-1\)\/2/g, '엔 곱하기 엔 빼기 1, 나누기 2'], [/2n-3/g, '2엔 빼기 3'], [/n-([12])/g, '엔 빼기 $1'], [/d\(n\+r\)/g, '디 곱하기 엔 더하기 알'], [/\bnC\b/g, '엔 씨'], [/\bmn\b/g, '엠 엔'], [/\bnm\b/g, '엔 엠'], [/\bnk\b/g, '엔 케이'],
     [/\[([^\]]*)\]/g, ' $1 '], [/Ak /g, '에이 케이 '], [/A0/g, '에이 영'], [/A1/g, '에이 일'], [/·/g, ', '], [/0-1/g, '영일'], [/NP-완전/g, 'NP 완전'], [/\bn\b/g, '엔'], [/\bk\b/g, '케이']];
+  // 목소리: 자연스러운 것(Natural·Online·Google) 먼저, 고른 건 저장
+  const voiceSel = document.getElementById('voice'), rateSel = document.getElementById('rate'); let voices = [];
+  const score = v => (/Natural/.test(v.name) ? 0 : /Online|Google/.test(v.name) ? 1 : 2);
+  const loadVoices = () => {
+    const all = speechSynthesis.getVoices(), ko = all.filter(v => /^ko/i.test(v.lang));
+    voices = (ko.length ? ko : all).sort((a, b) => score(a) - score(b));
+    voiceSel.innerHTML = voices.map(v => `<option>${v.name}</option>`).join('') || '<option>목소리 없음</option>';
+    const saved = localStorage.getItem('al-voice'); if (voices.some(v => v.name === saved)) voiceSel.value = saved;
+    document.getElementById('vtip').textContent = voices.length && !voices.some(v => score(v) < 2) ? '이 브라우저엔 기계 목소리뿐이에요. 엣지(Edge)로 열면 자연스러운 목소리(SunHi, InJoon)를 고를 수 있어요.' : '목소리를 바꾸면 한 문장 들려줘요. 섹션 제목 옆 ▶ 는 그 섹션만 읽어요.';
+  };
+  loadVoices(); speechSynthesis.onvoiceschanged = loadVoices;
+  voiceSel.onchange = () => { localStorage.setItem('al-voice', voiceSel.value); speechSynthesis.cancel(); say(document.querySelector('#d0 .lead')); };
+  rateSel.onchange = () => localStorage.setItem('al-rate', rateSel.value);
+  if (localStorage.getItem('al-rate')) rateSel.value = localStorage.getItem('al-rate');
   const say = el => {
     speechSynthesis.cancel();
     const els = Array.isArray(el) ? el : [el];
     els.forEach(e => {
       const c = e.cloneNode(true); c.querySelectorAll('.noread, img, button, .listen').forEach(x => x.remove()); c.querySelectorAll('.tip').forEach(x => x.prepend('시험 포인트. '));
       let t = c.innerText; WORDS.forEach(([a, b]) => t = t.replace(a, b));
-      t.split(/(?<=[.!?])\s+|\n+/).map(x => x.trim()).filter(Boolean).forEach(x => { const u = new SpeechSynthesisUtterance(x); u.lang = 'ko-KR'; u.rate = 1; speechSynthesis.speak(u); });
+      t.split(/(?<=[.!?])\s+|\n+/).map(x => x.trim()).filter(Boolean).forEach(x => { const u = new SpeechSynthesisUtterance(x); u.lang = 'ko-KR'; u.rate = +rateSel.value; const v = voices.find(v => v.name === voiceSel.value); if (v) u.voice = v; speechSynthesis.speak(u); });
     });
   };
   secs.forEach(s => { const b = document.createElement('button'); b.className = 'say'; b.textContent = '▶ 듣기'; b.onclick = () => say(s); s.querySelector('h2').after(b); });

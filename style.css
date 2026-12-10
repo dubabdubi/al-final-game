@@ -104,3 +104,4 @@ textarea{width:100%;font-size:15px;padding:10px;border:2px solid var(--line);bor
 #dogam button.say{font-size:15px;padding:4px 12px;margin-left:10px;vertical-align:8px;border-radius:99px}
 .listen{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.listen span{color:var(--mute,#7a8699);font-size:14px}
 @media(max-width:860px){#dogam .card{grid-template-columns:1fr}}
+.listen select{font:inherit;font-size:15px;padding:5px 8px;border:2px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);max-width:260px}

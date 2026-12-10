@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>알고리즘 기말 표 채우기 게임</title>
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <div class="wrap">
@@ -24,7 +24,7 @@
 <p class="sub">그림 보면서 읽거나, ▶ 듣기로 틀어 두고 들어요. 강의 PDF 분할정복 · 그리디 · DP · 근사 · 정렬 + 실습 11(루저 트리).</p>
 <div class="chips" id="chips"></div>
 <div id="dogam">
-<div class="listen"><button id="sayAll">▶ 처음부터 전부 듣기</button><button id="sayStop">■ 멈춤</button><span>섹션 제목 옆 ▶ 를 누르면 그 섹션만 읽어 줘요.</span></div>
+<div class="listen"><button id="sayAll">▶ 처음부터 전부 듣기</button><button id="sayStop">■ 멈춤</button><select id="voice" aria-label="목소리"></select><select id="rate" aria-label="속도"><option value="0.9">느리게</option><option value="1" selected>보통</option><option value="1.2">조금 빠르게</option><option value="1.4">빠르게</option></select><span id="vtip">섹션 제목 옆 ▶ 를 누르면 그 섹션만 읽어 줘요.</span></div>
 
 <section id="d0"><h2>족보 요약</h2>
 <p class="lead">시험은 열세 문제쯤이에요. 전부 서술형이고, 부분점수가 없어요.</p>
@@ -249,8 +249,8 @@
 
 <div class="panel" id="p-wrongs"></div>
 </div>
-<script src="gen.js?v=6"></script>
-<script src="quiz.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="gen.js?v=8"></script>
+<script src="quiz.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
