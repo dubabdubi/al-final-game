@@ -91,17 +91,3 @@ textarea{width:100%;font-size:15px;padding:10px;border:2px solid var(--line);bor
 .q,.gt,.ln,.why,.model p,.wl .qq,#dogam td,#dogam li,#dogam p{font-family:'Nanum Myeongjo',serif}
 .q{font-weight:700;letter-spacing:-.2px}
 .gt th{font-weight:700}
-
-/* 도감: 그림 카드 + 듣기 */
-#dogam .lead{font-size:20px;font-weight:700;color:var(--hi);margin:4px 0 10px}
-#dogam p{font-size:17px;line-height:1.85;margin:6px 0;font-family:'Gowun Dodum',sans-serif}
-#dogam .card{display:grid;grid-template-columns:minmax(0,560px) 1fr;gap:20px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:14px 18px;margin:14px 0;background:var(--card)}
-#dogam .card>h3{grid-column:1/-1;margin:0;font-size:22px;color:var(--hi)}
-#dogam .card:not(:has(img))>div{grid-column:1/-1}
-#dogam .card img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
-#dogam .tip{background:var(--soft);border-left:5px solid var(--hi);padding:10px 14px;border-radius:8px;margin-top:10px}
-#dogam .tip::before{content:'시험 포인트 ';font-weight:700;color:var(--hi);font-family:'Gowun Dodum',sans-serif}
-#dogam button.say{font-size:15px;padding:4px 12px;margin-left:10px;vertical-align:8px;border-radius:99px}
-.listen{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.listen span{color:var(--mute,#7a8699);font-size:14px}
-@media(max-width:860px){#dogam .card{grid-template-columns:1fr}}
-.listen select{font:inherit;font-size:15px;padding:5px 8px;border:2px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);max-width:260px}
