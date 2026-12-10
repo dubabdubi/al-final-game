@@ -100,6 +100,27 @@
 <p>최적해를 모르니 MST 가중치 합 M 을 간접 최적해로 → 실제 최적해 &gt; M → MST 간선을 각각 2번 지나면 2M → 삼각 부등식으로 지름길이 더 짧음 → 근사해 ≤ 2M → 근사비율 2M/M = 2.0.</p>
 </section>
 
+<section id="d6"><h2>부록 · 정렬 8.1~8.7</h2>
+<table>
+<tr><th>정렬</th><th>최선</th><th>평균</th><th>최악</th><th>추가 공간</th><th>안정성</th></tr>
+<tr><td>선택</td><td>n²</td><td>n²</td><td>n²</td><td>O(1)</td><td>X</td></tr>
+<tr><td>삽입</td><td>n</td><td>n²</td><td>n²</td><td>O(1)</td><td>O</td></tr>
+<tr><td>쉘</td><td>nlogn</td><td>?</td><td>n<sup>1.5</sup></td><td>O(1)</td><td>X</td></tr>
+<tr><td>힙</td><td>nlogn</td><td>nlogn</td><td>nlogn</td><td>O(1)</td><td>X</td></tr>
+<tr><td>합병</td><td>nlogn</td><td>nlogn</td><td>nlogn</td><td>n</td><td>O</td></tr>
+<tr><td>퀵</td><td>nlogn</td><td>nlogn</td><td>n²</td><td>O(1)* (순환까지 logn)</td><td>X</td></tr>
+<tr><td>Tim Sort</td><td>n</td><td>nlogn</td><td>nlogn</td><td>n</td><td>O</td></tr>
+</table>
+<ul>
+<li><b>선택</b>: 최솟값을 골라 정렬된 부분 바로 오른쪽과 교환. 입력에 민감하지 않음, 교환 횟수 최소(n-1).</li>
+<li><b>삽입</b>: 정렬 안 된 부분 맨 왼쪽을 앞부분에 삽입(i 는 1 부터). 거의 정렬된 입력·작은 입력에 좋음.</li>
+<li><b>쉘</b>: 삽입 정렬 + 전처리(h-정렬). 강의 코드 h = 4 → 1 (h /= 3). 간격: Shell n/2…, Hibbard 2<sup>k</sup>-1(O(n<sup>1.5</sup>)), Knuth (3<sup>k</sup>-1)/2, Sedgewick, Ciura. 임베디드.</li>
+<li><b>힙</b>: a[0] 안 씀. 상향식 힙 만들기 O(n) → swap(1, heapSize--) + downheap 반복. 큰 자식(승자)과 교환.</li>
+<li><b>합병</b>: mid = low + (high-low)/2. 성능 향상: 작으면 삽입정렬(CALLSIZE 7~10), a[mid] ≤ a[mid+1] 이면 merge 생략, a·b 번갈아 쓰기. 반복(Bottom-up) 합병도 O(nlogn).</li>
+<li><b>하한</b>: 비교 정렬의 하한 = 결정 트리 높이 ≥ log n! = Ω(nlogn). 힙·합병은 최적 알고리즘. 결정 트리는 정렬 알고리즘 아님.</li>
+<li><b>안정성</b>: 같은 키의 앞뒤 순서 유지. 자바 SE 7 이후 시스템 sort = 이중 피벗 퀵 정렬.</li>
+</ul></section>
+
 <section id="d5"><h2>기수 · 외부정렬 · 루저 트리</h2>
 <ul>
 <li><b>LSD</b>: 1의 자리 → 10의 자리 → 100의 자리. 각 자리에 버킷(계수) 정렬, <b>안정성 필수</b>. O(d(n+r)). 범용 아님, 추가 메모리 선형, GPU 병렬 정렬에 사용. 코드: 빈도수 startIndex[digit+1]++ → 누적 → t[startIndex[digit]++] = a[i] → a 로 복사.</li>

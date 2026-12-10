@@ -271,3 +271,79 @@ function genTime() {
   const [a, c] = pick(TC), wrong = shuf([...new Set(TC.map(x => x[1]))].filter(v => v !== c)).slice(0, 3);
   return { t: 'mc', s: 'ox', name: '시간복잡도', q: `<b>${a}</b> 의 시간복잡도는?`, opts: shuf([c, ...wrong]), a: c, why: `${a} = ${c}` };
 }
+
+// ── 정렬 부록 (Part 8 의 8.1~8.7, 강의 클래스 코드 그대로) ──
+const sortArr = (lo, hi) => shuf(rng(90, 10)).slice(0, R(lo, hi));
+function genSelSort(a) {
+  a = (a || sortArr(6, 7)).slice(); const a0 = a.slice(), n = a.length, rows = [];
+  for (let i = 0; i < n; i++) { let m = i; for (let j = i + 1; j < n; j++) if (a[j] < a[m]) m = j; [a[i], a[m]] = [a[m], a[i]]; if (i < 4) rows.push(a.slice()); }
+  return F('bu', '선택 정렬 과정', `[${a0.join(', ')}] 을 Selection 클래스로 정렬한다. i = 0~3 의 swap(a, i, min) 직후 배열과 총 비교 횟수를 쓰시오.`,
+    [G('', rng(n), rng(4).map(i => `i = ${i} 후`), rows.map(r => r.map(String))), L('isless 비교 총 횟수 =', n * (n - 1) / 2)],
+    `정렬 안 된 부분의 최솟값을 골라 a[i] 와 교환. 비교는 (n-1)+(n-2)+…+1 = n(n-1)/2 = ${n * (n - 1) / 2}, 입력에 민감하지 않음(항상 O(n²)).`);
+}
+function genInsSort(a) {
+  a = (a || sortArr(6, 6)).slice(); const a0 = a.slice(), n = a.length, rows = [];
+  let sw = 0, cmp = 0;
+  for (let i = 1; i < n; i++) { for (let j = i; j > 0; j--) { cmp++; if (a[j] < a[j - 1]) { [a[j], a[j - 1]] = [a[j - 1], a[j]]; sw++; } else break; } rows.push(a.slice()); }
+  return F('bu', '삽입 정렬 과정', `[${a0.join(', ')}] 을 Insertion 클래스로 정렬한다. 각 i 단계가 끝난 직후 배열, swap 횟수, isLess 비교 횟수를 쓰시오.`,
+    [G('', rng(n), rng(n - 1, 1).map(i => `i = ${i} 후`), rows.map(r => r.map(String))), L('swap 총 횟수 =', sw), L('isLess 비교 총 횟수 =', cmp)],
+    `현재 원소 a[i] 를 왼쪽 이웃과 비교하며 작으면 swap, 아니면 break. 이미 정렬돼 있으면 n-1 번 비교(O(n)), 역순이면 n(n-1)/2.`);
+}
+function genShell(a) {
+  a = (a || sortArr(9, 12)).slice(); const a0 = a.slice(), n = a.length, rows = [];
+  let sw = 0;
+  for (let h = 4; h >= 1; h = Math.floor(h / 3)) {
+    for (let i = h; i < n; i++) for (let j = i; j >= h && a[j] < a[j - h]; j -= h) { [a[j], a[j - h]] = [a[j - h], a[j]]; sw++; }
+    rows.push(a.slice());
+  }
+  return F('bu', '쉘 정렬 (h = 4 → 1)', `[${a0.join(', ')}] 을 강의 Shell 클래스(h = 4 로 시작, h /= 3)로 정렬한다. 4-정렬 직후 배열과 swap 총 횟수를 쓰시오.`,
+    [G('', rng(n), ['4-정렬 후', '1-정렬 후'], rows.map((r, k) => r.map(v => (k ? '#' : '') + v))), L('swap 총 횟수 (4-정렬 + 1-정렬) =', sw)],
+    `간격 4 인 원소끼리(인덱스 0,4,8 / 1,5,9 / …) 삽입 정렬 → 작은 수는 앞으로, 큰 수는 뒤로. 그다음 h = 4/3 = 1 → 보통 삽입 정렬. h = 1/3 = 0 이면 끝.`);
+}
+function genHeap(a) {
+  a = [0, ...(a || sortArr(7, 9))]; const a0 = a.slice(1), n = a.length - 1, rows = [];
+  const dh = (p, hs) => { while (2 * p <= hs) { let s = 2 * p; if (s < hs && a[s] < a[s + 1]) s++; if (!(a[p] < a[s])) break; [a[p], a[s]] = [a[s], a[p]]; p = s; } };
+  let hs = n;
+  for (let i = Math.floor(hs / 2); i > 0; i--) dh(i, hs);
+  rows.push(a.slice(1));
+  for (let t = 0; t < 3; t++) { [a[1], a[hs]] = [a[hs], a[1]]; hs--; dh(1, hs); rows.push(a.slice(1)); }
+  return F('bu', '힙 정렬 과정', `a[1..${n}] = [${a0.join(', ')}] (a[0] 은 안 씀) 을 Heap 클래스로 정렬한다. 상향식으로 최대 힙을 만든 직후, 그리고 루트↔마지막 교환 + downheap 을 1·2·3번 한 직후 배열을 쓰시오.`,
+    [G('', rng(n, 1).map(i => `a[${i}]`), ['힙 만든 후', '1번 후', '2번 후', '3번 후'], rows.map(r => r.map(String)))],
+    `힙 만들기: i = heapSize/2 부터 1 까지 downheap. downheap: 두 자식 중 큰 쪽(승자)과 비교해 부모가 작으면 교환. 정렬: swap(a, 1, heapSize--) 후 downheap(a, 1, heapSize). 항상 O(nlogn).`);
+}
+function genMergeT(a) {
+  a = (a || sortArr(8, 8)).slice(); const a0 = a.slice(), n = a.length, rows = [], hd = [];
+  let cmp = 0;
+  const merge = (lo, mid, hi) => {
+    const b = []; let i = lo, j = mid + 1;
+    for (let k = lo; k <= hi; k++) { if (i > mid) b.push(a[j++]); else if (j > hi) b.push(a[i++]); else { cmp++; b.push(a[j] < a[i] ? a[j++] : a[i++]); } }
+    b.forEach((v, k) => a[lo + k] = v); rows.push(a.slice()); hd.push(`merge(${lo},${mid},${hi})`);
+  };
+  const sort = (lo, hi) => { if (hi <= lo) return; const mid = lo + Math.floor((hi - lo) / 2); sort(lo, mid); sort(mid + 1, hi); merge(lo, mid, hi); };
+  sort(0, n - 1);
+  return F('bu', '합병 정렬 과정', `[${a0.join(', ')}] 을 Merge 클래스(순환, mid = low + (high-low)/2)로 정렬한다. merge() 가 끝날 때마다 배열을 쓰고, merge 호출 수와 원소 비교 횟수를 구하시오.`,
+    [G('', rng(n), hd.map((_, i) => `${i + 1}번째 merge 후`), rows.map(r => r.map(String))), L('merge() 호출 수 =', rows.length), L('원소 비교(isless) 총 횟수 =', cmp)],
+    `호출 순서: ${hd.join(' → ')}. 한쪽이 먼저 소진되면 나머지는 비교 없이 복사. 크기 m, n 합병의 최대 비교는 m+n-1.`);
+}
+function genMergeBU(a) {
+  a = (a || sortArr(9, 12)).slice(); const a0 = a.slice(), n = a.length, rows = [], hd = [];
+  for (let size = 1; size < n; size *= 2) {
+    for (let lo = 0; lo < n - size; lo += 2 * size) { const mid = lo + size - 1, hi = Math.min(lo + 2 * size - 1, n - 1); const m = a.slice(lo, hi + 1).sort((x, y) => x - y); m.forEach((v, k) => a[lo + k] = v); }
+    rows.push(a.slice()); hd.push(`${size * 2}개씩 합병 후`);
+  }
+  return F('bu', '반복(Bottom-up) 합병 정렬', `[${a0.join(', ')}] 을 반복 합병 정렬(2개씩 → 4개씩 → …)로 정렬할 때 각 단계 직후 배열을 쓰시오.`,
+    [G('', rng(n), hd, rows.map(r => r.map(String)))],
+    `앞에서부터 짝지어 합병, 짝이 없는 꼬리는 그대로 둠. 상향식, O(nlogn), 보조 메모리 n 필요(in-place 아님).`);
+}
+const ST = { '선택': ['n²', 'n²', 'n²', 'O(1)', 0], '삽입': ['n', 'n²', 'n²', 'O(1)', 1], '쉘': ['nlogn', '?', 'n^1.5', 'O(1)', 0], '힙': ['nlogn', 'nlogn', 'nlogn', 'O(1)', 0], '합병': ['nlogn', 'nlogn', 'nlogn', 'n', 1], '퀵': ['nlogn', 'nlogn', 'n²', 'O(1)', 0], 'Tim Sort': ['n', 'nlogn', 'nlogn', 'n', 1] };
+function genSortMC() {
+  const names = Object.keys(ST);
+  if (Math.random() < .35) {
+    const st = Math.random() < .5, pool = names.filter(k => !!ST[k][4] === st), other = names.filter(k => !!ST[k][4] !== st);
+    const ans = st ? pick(pool) : pick(pool), opts = shuf([ans, ...shuf(other).slice(0, 3)]);
+    return { t: 'mc', s: 'bu', name: '정렬 성능 비교표', q: `다음 중 <b>${st ? '안정한' : '불안정한'}</b> 정렬은?`, opts, a: ans, why: `안정: 삽입·합병·Tim Sort / 불안정: 선택·쉘·힙·퀵. 안정한 정렬은 같은 키의 입력 순서가 정렬 후에도 유지됨.` };
+  }
+  const col = R(0, 3), cn = ['최선 경우', '평균 경우', '최악 경우', '추가 공간'][col], nm = pick(names.filter(k => ST[k][col] !== '?')), c = ST[nm][col];
+  const vals = col === 3 ? ['O(1)', 'n', 'logn', 'n²'] : ['n', 'n²', 'nlogn', 'n^1.5'];
+  return { t: 'mc', s: 'bu', name: '정렬 성능 비교표', q: `<b>${nm} 정렬</b>의 ${cn} ${col === 3 ? '공간' : '수행시간'}은?`.replace('Tim Sort 정렬', 'Tim Sort'), opts: shuf(vals), a: c, why: `${nm}: 최선 ${ST[nm][0]} · 평균 ${ST[nm][1]} · 최악 ${ST[nm][2]} · 추가 공간 ${ST[nm][3]}${nm === '퀵' ? ' (순환호출 공간까지 치면 O(logn))' : ''}` };
+}

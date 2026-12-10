@@ -247,3 +247,284 @@ private void adjust(int s) {
     return ⟦Q.poll()|Q.peek()|Q.remove()⟧;   // 허프만 트리의 루트
 }`, '빈도수 가장 작은 두 노드를 빼서 합친 새 노드를 다시 넣기, (n-1)번 반복. O(nlogn).'],
 ];
+
+// 전 범위 추가 코드 (분할정복 · 그리디 · DP · 근사)
+CODE.push(
+  ['이진 탐색 (분할정복)', `static int binarySearch(int[] a, int key) {   // a 는 정렬돼 있음
+    int low = 0, high = ⟦a.length - 1⟧;
+    while (⟦low <= high|high >= low⟧) {
+        int mid = ⟦(low + high) / 2|low + (high - low) / 2⟧;
+        if (key == a[mid]) return mid;
+        else if (key < a[mid]) high = ⟦mid - 1⟧;
+        else low = ⟦mid + 1⟧;
+    }
+    return -1;
+}`, '중간 값과 비교해 한쪽 절반만 남김. 부분문제 1개만 고려, 크기 1/2.'],
+  ['합병 정렬 MergeSort (분할정복)', `// A[p]~A[q] 정렬, 합병은 merge(A, p, k, q)
+static void mergeSort(int[] A, int p, int q) {
+    if (⟦p < q|q > p⟧) {                       // 원소가 2개 이상이면
+        int k = ⟦(p + q) / 2|p + (q - p) / 2⟧;  // 중간 원소 인덱스
+        mergeSort(A, p, ⟦k⟧);
+        mergeSort(A, ⟦k + 1⟧, q);
+        merge(A, p, ⟦k⟧, q);
+    }
+}`, '반으로 나눠 순환 → 합병이 정복. 층마다 O(n), 층 수 logn → O(nlogn), 공간 O(n).'],
+  ['피보나치 FibNumber (분할정복 부적절 → O(n))', `static int fibNumber(int n) {   // n ≥ 1
+    int[] F = new int[n + 1];
+    F[0] = ⟦0⟧;
+    F[1] = ⟦1⟧;
+    for (int i = ⟦2⟧; i <= n; i++)
+        F[i] = ⟦F[i - 1] + F[i - 2]|F[i - 2] + F[i - 1]⟧;
+    return ⟦F[n]⟧;
+}`, '순환으로 F(n-1)+F(n-2) 를 부르면 입력 크기 합이 2n-3 으로 커져 F(2) 를 5번이나 중복 계산 → 배열로 O(n).'],
+  ['막대 자르기 cutRod_DC (분할정복 버전)', `static int cutRodDC(int[] p, int i) {   // 길이 i 막대의 최대 판매 금액
+    if (⟦i == 0⟧) return 0;
+    int maxSell = 0;
+    for (int j = 1; j <= ⟦i⟧; j++)
+        maxSell = Math.max(maxSell, ⟦p[j] + cutRodDC(p, i - j)|cutRodDC(p, i - j) + p[j]⟧);
+    return ⟦maxSell⟧;
+}`, 'T(n) = 1 + T(n-1) + … + T(0) → T(n) = 2T(n-1) = 2ⁿ, 지수 시간. DP 버전은 Θ(n²).'],
+  ['다익스트라 ShortestPath (그리디)', `// w[u][v] = 간선 가중치 (없으면 INF, 충분히 큰 수), s = 출발점
+static int[] shortestPath(int[][] w, int s) {
+    int n = w.length;
+    int[] D = new int[n];
+    boolean[] done = new boolean[n];           // 최단거리 확정 여부
+    for (int v = 0; v < n; v++) D[v] = INF;
+    D[s] = ⟦0⟧;
+    for (int c = 0; c < n; c++) {
+        int vmin = -1;
+        for (int v = 0; v < n; v++)            // 확정 안 된 점 중 D 최소
+            if (!done[v] && (vmin == -1 || ⟦D[v] < D[vmin]⟧)) vmin = v;
+        done[vmin] = ⟦true⟧;
+        for (int x = 0; x < n; x++)            // 간선 완화
+            if (!done[x] && w[vmin][x] != INF && ⟦D[vmin] + w[vmin][x] < D[x]⟧)
+                D[x] = ⟦D[vmin] + w[vmin][x]⟧;
+    }
+    return D;
+}`, '확정 안 된 점 중 가장 가까운 vmin 확정 → vmin 을 거쳐 더 짧아지는 D[w] 갱신(간선 완화). O(n²).'],
+  ['프림 PrimMST (그리디)', `// w[u][v] = 간선 가중치 (없으면 INF), p = 시작점. MST 가중치 합 리턴
+static int primMST(int[][] w, int p) {
+    int n = w.length, total = 0;
+    int[] D = new int[n];
+    boolean[] inT = new boolean[n];
+    for (int v = 0; v < n; v++) D[v] = w[p][v];   // 배열 D 초기화
+    D[p] = 0;
+    inT[p] = true;
+    for (int c = ⟦1⟧; c < n; c++) {               // (n-1)개 점 추가
+        int vmin = -1;
+        for (int v = 0; v < n; v++)
+            if (!inT[v] && (vmin == -1 || D[v] < D[vmin])) vmin = v;
+        inT[vmin] = ⟦true⟧;
+        total += ⟦D[vmin]⟧;
+        for (int x = 0; x < n; x++)
+            if (!inT[x] && ⟦w[vmin][x] < D[x]⟧)
+                D[x] = ⟦w[vmin][x]⟧;               // 다익스트라와 달리 D[vmin] 안 더함!
+    }
+    return total;
+}`, 'D[v] = T 의 점과 v 를 잇는 간선 중 최소 가중치. 다익스트라는 D[vmin]+w, 프림은 w 만. O(n²).'],
+  ['크러스컬 KruskalMST (그리디)', `// E = 가중치 오름차순으로 정렬된 간선 {u, v, w}, find() 는 Union-Find 의 루트 찾기
+static int kruskal(int n, int[][] E) {
+    int[] parent = new int[n];
+    for (int v = 0; v < n; v++) parent[v] = v;
+    int total = 0, cnt = 0;                    // cnt = T 의 간선 수
+    for (int[] e : E) {
+        if (cnt == ⟦n - 1⟧) break;
+        int a = find(parent, e[0]), b = find(parent, e[1]);
+        if (⟦a != b|b != a⟧) {                  // 사이클을 안 만들면
+            parent[a] = b;
+            total += ⟦e[2]⟧;
+            ⟦cnt++;|cnt += 1;|cnt = cnt + 1;⟧
+        }                                      // 같으면 e 를 버린다
+    }
+    return total;
+}`, '가장 작은 간선이 사이클을 안 만들 때만 추가, 간선 n-1 개면 끝. 정렬 때문에 O(mlogm).'],
+  ['작업 스케줄링 JobScheduling (그리디)', `// job[i] = {시작, 종료}, 시작 시간 오름차순으로 정렬돼 있음. 필요한 기계 수 리턴
+static int jobScheduling(int[][] job) {
+    int[] end = new int[job.length];           // end[m] = 기계 m 의 마지막 종료 시간
+    int M = 0;                                 // 사용한 기계 수
+    for (int i = 0; i < job.length; i++) {
+        int m = 0;
+        while (m < M && ⟦end[m] > job[i][0]⟧) m++;   // 수행 가능한 기계 찾기
+        if (m == ⟦M⟧) M++;                         // 없으면 새 기계
+        end[m] = ⟦job[i][1]⟧;
+    }
+    return ⟦M⟧;
+}`, '빠른 시작 시간 우선. 끝난 기계(종료 ≤ 시작)에 배정, 없으면 새 기계. O(nlogn)+O(mn).'],
+  ['집합 커버 SetCover (그리디·근사)', `// U = 남은 원소, F = 부분집합 리스트. 고른 집합 번호 리스트 리턴
+static List<Integer> setCover(Set<Integer> U, List<Set<Integer>> F) {
+    List<Integer> C = new ArrayList<>();
+    while (⟦!U.isEmpty()|U.size() > 0⟧) {
+        int best = -1, bestCnt = 0;
+        for (int i = 0; i < F.size(); i++) {
+            Set<Integer> t = new HashSet<>(F.get(i));
+            t.retainAll(U);                    // Si ∩ U
+            if (⟦t.size() > bestCnt|bestCnt < t.size()⟧) { best = i; bestCnt = t.size(); }
+        }
+        ⟦U.removeAll(F.get(best));⟧            // U = U - Si
+        ⟦C.add(best);⟧
+    }
+    return C;
+}`, 'U 의 원소를 가장 많이 가진 Si 를 계속 선택. 근사해, O(n³), 근사비율 K·logn.'],
+  ['DP 동전 + 몇 원짜리를 썼는지', `// 이미 C[] 를 다 채웠다고 할 때, 실제로 쓴 동전을 거꾸로 찾아 출력
+static void printCoins(int[] d, int[] C, int n) {
+    int j = n;
+    while (⟦j > 0⟧) {
+        for (int i = 0; i < d.length; i++)
+            if (d[i] <= j && ⟦C[j - d[i]] + 1 == C[j]|C[j] == C[j - d[i]] + 1⟧) {
+                System.out.print(d[i] + " ");
+                j = ⟦j - d[i]|j -= d[i]⟧;
+                break;
+            }
+    }
+}`, 'C[j] 를 만든 동전 d 는 C[j-d]+1 == C[j] 인 동전. 거꾸로 따라가면 동전 목록이 나옴.'],
+  ['MST 로 TSP 근사 (Approx_MST_TSP)', `// tree[u] = MST 에서 u 의 이웃 리스트. 방문 순서(중복 제거)를 order 에 담음
+static void visit(List<Integer>[] tree, int u, boolean[] seen, List<Integer> order) {
+    seen[u] = ⟦true⟧;
+    order.add(⟦u⟧);                              // 처음 방문할 때만 기록 = 중복 제거
+    for (int v : tree[u])
+        if (⟦!seen[v]|seen[v] == false⟧) visit(tree, ⟦v⟧, seen, order);
+}
+// 호출: visit(tree, start, seen, order); 그다음 order.add(⟦start⟧);  ← 출발 도시로 돌아옴`, 'MST 를 따라 도는 순서에서 처음 나온 도시만 남기면 근사해. 마지막 출발 도시는 남김. 근사비율 2.'],
+  ['극대매칭 정점 커버 (Approx_Matching_VC)', `// E = 간선 {u, v} 리스트. 정점 커버(매칭 간선의 양 끝점) 리턴
+static Set<Integer> matchingVC(int[][] E) {
+    Set<Integer> cover = new HashSet<>();
+    for (int[] e : E)
+        if (⟦!cover.contains(e[0]) && !cover.contains(e[1])⟧) {   // 양 끝점이 다 안 덮였으면
+            cover.add(⟦e[0]⟧);
+            cover.add(⟦e[1]⟧);
+        }
+    return cover;
+}`, '양 끝점이 이미 선택된 간선의 끝점이 아닐 때만 그 간선을 매칭에 추가 → 양 끝점이 근사해. O(nm), 근사비율 2.'],
+  ['통채우기 최초 적합 (First Fit)', `static int firstFit(int[] item, int C) {
+    int[] bin = new int[item.length];          // bin[b] = b번 통에 담긴 크기 합
+    int B = 0;                                 // 사용한 통 수
+    for (int i = 0; i < item.length; i++) {
+        int b = 0;
+        while (b < B && ⟦bin[b] + item[i] > C⟧) b++;   // 넣을 수 있는 첫 통
+        if (b == ⟦B⟧) ⟦B++;|B += 1;|B = B + 1;⟧        // 없으면 새 통
+        bin[b] += ⟦item[i]⟧;
+    }
+    return B;
+}`, '첫 번째 통부터 차례로 보며 처음 여유 있는 통에. O(n²), 근사비율 2.'],
+  ['통채우기 다음 적합 (Next Fit)', `static int nextFit(int[] item, int C) {
+    int B = 1, cur = 0;                        // cur = 직전 통에 담긴 크기 합
+    for (int i = 0; i < item.length; i++) {
+        if (⟦cur + item[i] > C⟧) {             // 직전 통에 안 들어가면
+            ⟦B++;|B += 1;|B = B + 1;⟧
+            cur = ⟦0⟧;
+        }
+        cur += ⟦item[i]⟧;
+    }
+    return B;
+}`, '직전 통만 보니 O(n). 근사비율 2.'],
+  ['클러스터링 센터 고르기 (Approx_k_Clusters)', `// dist(i, j) = 점 i, j 사이 거리, r = 랜덤 첫 센터
+static int[] kCenters(int n, int k, int r) {
+    int[] C = new int[k];
+    double[] D = new double[n];
+    C[0] = r;
+    for (int j = 1; j < k; j++) {
+        int far = 0;
+        for (int i = 0; i < n; i++) {
+            D[i] = Double.MAX_VALUE;
+            for (int c = 0; c < ⟦j⟧; c++)       // 가장 가까운 센터까지 거리
+                D[i] = Math.min(D[i], ⟦dist(i, C[c])|dist(C[c], i)⟧);
+            if (D[i] > ⟦D[far]⟧) far = i;       // 센터 자신은 D = 0 이라 안 뽑힘
+        }
+        C[j] = ⟦far⟧;                           // 가장 멀리 떨어진 점이 다음 센터
+    }
+    return C;
+}`, '현재 센터들과 가장 멀리 떨어진 점을 다음 센터로. O(k²n), 근사비율 2.'],
+);
+
+// 정렬 부록: Part 8 강의 클래스 (Comparable 대신 int)
+const SCODE = [
+  ['선택 정렬 Selection', `public static void sort(int[] a) {
+    int N = a.length;
+    for (int i = 0; i < N; i++) {
+        int min = ⟦i⟧;
+        for (int j = ⟦i + 1⟧; j < N; j++)       // min 찾기
+            if (⟦a[j] < a[min]|a[min] > a[j]⟧) min = ⟦j⟧;
+        swap(a, i, ⟦min⟧);                      // min 과 a[i] 교환
+    }
+}`, '항상 n(n-1)/2 비교, 입력에 민감하지 않음. 교환 횟수가 가장 적음. 불안정.'],
+  ['삽입 정렬 Insertion', `public static void sort(int[] a) {
+    int N = a.length;
+    for (int i = ⟦1⟧; i < N; i++)               // i = 현재 원소
+        for (int j = ⟦i⟧; j > ⟦0⟧; j--) {
+            if (⟦a[j] < a[j - 1]|a[j - 1] > a[j]⟧) swap(a, j, ⟦j - 1⟧);
+            else break;
+        }
+}`, 'i 가 1 부터인 이유: a[0] 하나는 이미 정렬된 부분. 최선 O(n), 최악·평균 O(n²), 안정.'],
+  ['쉘 정렬 Shell', `public static void sort(int[] a) {
+    int N = a.length, h = 4;                    // Knuth 수열 1, 4, 13, 40, …
+    while (⟦h >= 1|h > 0⟧) {
+        for (int i = ⟦h⟧; i < N; i++)           // h-정렬
+            for (int j = i; j >= h && ⟦a[j] < a[j - h]⟧; j -= ⟦h⟧)
+                swap(a, j, ⟦j - h⟧);
+        h /= ⟦3⟧;
+    }
+}`, 'h-정렬을 h 를 줄이며 반복, 마지막 h = 1 은 삽입 정렬. 최악 O(n^1.5)(Hibbard), 불안정.'],
+  ['힙 정렬 Heap', `public static void sort(int[] a) {              // a[0] 은 안 씀
+    int heapSize = ⟦a.length - 1⟧;
+    for (int i = ⟦heapSize / 2⟧; i > 0; i--)    // 힙 만들기 (상향식)
+        downheap(a, i, heapSize);
+    while (heapSize > 1) {
+        swap(a, ⟦1⟧, heapSize--);               // 루트와 마지막 항목 교환
+        downheap(a, 1, heapSize);
+    }
+}
+private static void downheap(int[] a, int p, int heapSize) {
+    while (⟦2 * p <= heapSize|2*p <= heapSize⟧) {
+        int s = 2 * p;                          // 왼쪽 자식
+        if (s < heapSize && ⟦a[s] < a[s + 1]⟧) s++;   // 오른쪽 자식이 크면
+        if (!(a[p] < a[s])) break;
+        swap(a, p, s);
+        p = ⟦s⟧;
+    }
+}`, '힙 만들기 O(n) + (n-1)번 × downheap O(logn) = O(nlogn), 항상. 불안정, STL partial_sort.'],
+  ['합병 정렬 Merge — merge()', `private static void merge(int[] a, int[] b, int low, int mid, int high) {
+    int i = low, j = ⟦mid + 1⟧;
+    for (int k = low; k <= high; k++) {
+        if (i > mid)        b[k] = a[j++];      // 앞부분이 먼저 소진
+        else if (⟦j > high⟧) b[k] = a[i++];      // 뒷부분이 먼저 소진
+        else if (a[j] < a[i]) b[k] = ⟦a[j++]⟧;   // a[j] 가 승자
+        else                b[k] = ⟦a[i++]⟧;     // a[i] 가 승자
+    }
+    for (int k = low; k <= high; k++) a[k] = ⟦b[k]⟧;   // b 를 a 로 복사
+}`, '같으면 a[i](앞쪽)를 먼저 넣어서 안정. 보조 배열 b → 공간 n.'],
+  ['합병 정렬 Merge — sort()', `private static void sort(int[] a, int[] b, int low, int high) {
+    if (⟦high <= low|low >= high⟧) return;
+    int mid = ⟦low + (high - low) / 2|(low + high) / 2⟧;
+    sort(a, b, low, ⟦mid⟧);                     // 앞부분 순환 호출
+    sort(a, b, ⟦mid + 1⟧, high);                // 뒷부분 순환 호출
+    merge(a, b, low, ⟦mid⟧, high);
+}`, 'T(n) = 2T(n/2) + cn = O(nlogn). 성능 향상: 작으면 삽입정렬, a[mid] ≤ a[mid+1] 이면 merge 생략.'],
+  ['반복(Bottom-up) 합병 정렬', `public static void sort(int[] a) {
+    int N = a.length;
+    int[] b = new int[N];
+    for (int size = 1; size < N; size *= ⟦2⟧)
+        for (int low = 0; low < N - size; low += ⟦2 * size|size * 2|size + size⟧)
+            merge(a, b, low, ⟦low + size - 1⟧, Math.min(low + 2 * size - 1, N - 1));
+}`, '2개씩 → 4개씩 → … 상향식 합병. O(nlogn), in-place 아님.'],
+];
+
+const SORT_OX = [
+  ['선택 정렬은 입력에 민감하지 않아 항상 O(n²) 이다.', 1, 'Input Insensitive. 최악 교환 횟수는 n-1 로 가장 적음.'],
+  ['삽입 정렬은 입력이 이미 정렬돼 있으면 n-1 번 비교로 끝난다.', 1, '최선 O(n), 입력에 민감(Input Sensitive).'],
+  ['삽입 정렬을 퀵·합병 정렬과 함께 쓰면 이론적인 수행시간도 향상된다.', 0, '실질적 성능만 향상, 이론적 수행시간은 그대로.'],
+  ['쉘 정렬에서 h = 1 인 단계는 삽입 정렬과 같다.', 1, ''],
+  ['쉘 정렬의 정확한 수행시간은 간격과 상관없이 O(nlogn) 으로 밝혀져 있다.', 0, '간격에 따라 다르고 아직 풀리지 않은 문제. Hibbard 간격은 O(n^1.5).'],
+  ['쉘 정렬은 하드웨어 구현이 쉬워 임베디드 시스템에서 쓰인다.', 1, ''],
+  ['힙 정렬에서 상향식으로 힙을 만드는 데 O(nlogn) 이 걸린다.', 0, '상향식 힙 만들기는 O(n). 전체는 O(n) + (n-1)·O(logn) = O(nlogn).'],
+  ['힙 정렬은 캐시를 비효율적으로 써서 대용량 입력에 부적절하다.', 1, 'C++ STL partial_sort 는 힙 정렬로 구현.'],
+  ['합병 정렬은 in-place 알고리즘이다.', 0, '입력 크기만큼 보조 메모리 필요. in-place = 보조 메모리 없이 입력 배열에서 정렬.'],
+  ['합병 정렬은 자바 SE 6 의 객체 정렬, 퀵 정렬은 원시 타입 정렬에 쓰였다.', 1, '자바 SE 7 이후는 이중 피벗 퀵 정렬(Yaroslavskiy).'],
+  ['퀵 정렬 성능 향상법으로 Median-of-Three, Tukey 의 Median-of-Medians, 랜덤 섞기가 있다.', 1, '랜덤 섞기는 Knuth 의 O(n) shuffle.'],
+  ['n 개의 정수에서 최솟값을 찾는 문제의 하한은 n-1 이다.', 1, '그보다 적게 비교하면 비교 안 한 원소가 최솟값일 수 있음.'],
+  ['결정 트리는 하나의 정렬 알고리즘이다.', 0, '가능한 모든 정렬 결과에 대한 최소 비교 횟수를 보여줄 뿐.'],
+  ['n 개 원소의 결정 트리는 이파리가 n! 개이고, 비교 정렬의 하한은 Ω(nlogn) 이다.', 1, '높이 ≥ log n! ≥ (n/2)log(n/2).'],
+  ['힙 정렬과 합병 정렬은 최적(Optimal) 알고리즘이다.', 1, '하한 Ω(nlogn) 과 같은 수행시간.'],
+  ['안정한 정렬은 같은 키에 대해 입력에서 앞서 있던 것이 정렬 후에도 앞서 있다.', 1, '안정: 삽입·합병·Tim Sort.'],
+  ['퀵 정렬의 추가 공간은 순환호출까지 고려하면 O(logn) 이다.', 1, '표에는 O(1)* 로 표시.'],
+  ['Tim Sort 의 최선 경우는 O(n) 이고 안정하다.', 1, '최선 n, 평균·최악 nlogn, 추가 공간 n.'],
+];

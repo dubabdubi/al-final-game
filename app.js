@@ -3,14 +3,17 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const ox = OX.map(([q, a, why]) => ({ t: 'ox', s: 'ox', name: 'OX', q, a: !!a, why }));
 const essay = ESSAY.map(([q, model]) => ({ t: 'essay', s: 'essay', name: '서술형', q, model }));
 const code = CODE.map(([name, c, why]) => ({ t: 'fill', s: 'code', name, q: `<b>${name}</b> — 빈칸을 채우시오 (Java)`, parts: [{ code: c }], why }));
+const scode = SCODE.map(([name, c, why]) => ({ t: 'fill', s: 'bu', name, q: `<b>${name}</b> — 빈칸을 채우시오 (Java)`, parts: [{ code: c }], why }));
+const sox = SORT_OX.map(([q, a, why]) => ({ t: 'ox', s: 'bu', name: '정렬 OX', q, a: !!a, why }));
 const one = a => { let d = []; return () => { if (!d.length) d = shuf(a); return d.pop(); }; };  // 다 나올 때까지 안 겹치게
-const [oxD, codeD, essD] = [one(ox), one(code), one(essay)];
+const [oxD, codeD, essD, scodeD, soxD] = [one(ox), one(code), one(essay), one(scode), one(sox)];
 const GENS = {
   dp: [genEdit, genKnap, genFloyd, genCoin, genChain, genRod],
   gr: [genHuff, genFrac, genSet, genJob],
   so: [genQuick, genLSD, genLoser, genExt],
   ap: [genTSP, genBin, genAJob],
-  code: rng(4).map(() => codeD),
+  code: rng(6).map(() => codeD),
+  bu: [genSelSort, genInsSort, genShell, genHeap, genMergeT, genMergeBU, scodeD, scodeD, genSortMC, genSortMC, ...rng(6).map(() => soxD)],
   ox: [...rng(14).map(() => oxD), genTime, genTime, genTime, genOdd, genOdd, genOdd],
   essay: rng(5).map(() => essD),
   mock: [genEdit, genKnap, genFloyd, genHuff, genLoser, genTSP, genQuick, genCoin, essD, codeD, codeD, genTime, genOdd],
@@ -21,12 +24,13 @@ const STAGES = [
   ['gr', '그리디', '허프만 코드·총 비트 · 부분 배낭 · 집합 커버 · 작업 스케줄링'],
   ['so', '분할정복 · 정렬', '퀵정렬 과정·swap 수 · LSD 기수정렬 · 루저 트리 배열 · 외부정렬 pass'],
   ['ap', '근사 알고리즘', 'MST 로 TSP 경로 · 통채우기 4가지 · 근사 작업 스케줄링'],
-  ['code', '자바 코드 빈칸', '강의·실습 코드 손코딩. 칸 하나라도 틀리면 0점'],
+  ['code', '자바 코드 빈칸', `전 범위 ${CODE.length}세트 중 6개 랜덤 (분할정복·그리디·DP·근사·실습). 칸 하나라도 틀리면 0점`],
   ['ox', 'OX · 시간복잡도', 'OX 14 + 시간복잡도 3 + 성질이 다른 것 3'],
+  ['bu', '부록 · 정렬 (8.1~8.7)', '선택·삽입·쉘·힙·합병 과정 + 정렬 클래스 코드 + 성능 비교표 · 하한 · 안정성 (LSD·MSD 제외)'],
   ['essay', '서술형', '근사비율 증명 등. 직접 쓰고 모범답안과 비교해 스스로 채점'],
 ];
 const DRILL = [['편집거리', genEdit], ['0-1 배낭', genKnap], ['플로이드', genFloyd], ['DP 동전', genCoin], ['연속 행렬', genChain], ['막대 자르기', genRod], ['허프만', genHuff], ['부분 배낭', genFrac], ['집합 커버', genSet], ['작업 스케줄링', genJob],
-  ['퀵정렬 과정', genQuick], ['LSD', genLSD], ['루저 트리', genLoser], ['외부정렬', genExt], ['TSP 근사', genTSP], ['통채우기', genBin], ['근사 작업 스케줄링', genAJob], ['시간복잡도', genTime], ['성질 다른 것', genOdd]];
+  ['퀵정렬 과정', genQuick], ['LSD', genLSD], ['루저 트리', genLoser], ['외부정렬', genExt], ['TSP 근사', genTSP], ['통채우기', genBin], ['근사 작업 스케줄링', genAJob], ['시간복잡도', genTime], ['성질 다른 것', genOdd], ['선택 정렬', genSelSort], ['삽입 정렬', genInsSort], ['쉘 정렬', genShell], ['힙 정렬', genHeap], ['합병 정렬', genMergeT], ['반복 합병', genMergeBU], ['정렬 비교표', genSortMC]];
 const KEY = 'al-final-game-v1';
 let save = { best: {}, wrong: [] };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { }
