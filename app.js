@@ -190,6 +190,24 @@ document.addEventListener('keydown', e => {
 // 도감 장 바로가기
 {
   const D = document.getElementById('dogam');
-  document.getElementById('chips').innerHTML = [...D.querySelectorAll('section')].map(s => `<a class="chip" href="#${s.id}">${s.querySelector('h2').textContent}</a>`).join('');
+  const secs = [...D.querySelectorAll('section')];
+  document.getElementById('chips').innerHTML = secs.map(s => `<a class="chip" href="#${s.id}">${s.querySelector('h2').textContent}</a>`).join('');
+  // 소리 내어 읽기: 기호를 말로 바꿔서 문장 단위로 읽음
+  const WORDS = [[/O\(([^)]*)\)/g, '빅오 $1'], [/Ω\(([^)]*)\)/g, '빅오메가 $1'], [/Θ\(([^)]*)\)/g, '세타 $1'], [/nlog²n/g, '엔 로그 제곱 엔'], [/nlogn/g, '엔 로그 엔'],
+    [/logk\(n\/M\)/g, '로그 케이의 엠 분의 엔'], [/logk/g, '로그 케이'], [/mlogm/g, '엠 로그 엠'], [/mlogn/g, '엠 로그 엔'], [/log n!/g, '로그 엔 팩토리얼'], [/n!/g, '엔 팩토리얼'], [/logn/g, '로그 엔'], [/k²n/g, '케이 제곱 엔'], [/n²/g, '엔 제곱'], [/n³/g, '엔 세제곱'], [/2ⁿ/g, '2의 엔 제곱'],
+    [/n\(n-1\)\/2/g, '엔 곱하기 엔 빼기 1, 나누기 2'], [/2n-3/g, '2엔 빼기 3'], [/n-([12])/g, '엔 빼기 $1'], [/d\(n\+r\)/g, '디 곱하기 엔 더하기 알'], [/\bnC\b/g, '엔 씨'], [/\bmn\b/g, '엠 엔'], [/\bnm\b/g, '엔 엠'], [/\bnk\b/g, '엔 케이'],
+    [/\[([^\]]*)\]/g, ' $1 '], [/Ak /g, '에이 케이 '], [/A0/g, '에이 영'], [/A1/g, '에이 일'], [/·/g, ', '], [/0-1/g, '영일'], [/NP-완전/g, 'NP 완전'], [/\bn\b/g, '엔'], [/\bk\b/g, '케이']];
+  const say = el => {
+    speechSynthesis.cancel();
+    const els = Array.isArray(el) ? el : [el];
+    els.forEach(e => {
+      const c = e.cloneNode(true); c.querySelectorAll('.noread, img, button, .listen').forEach(x => x.remove()); c.querySelectorAll('.tip').forEach(x => x.prepend('시험 포인트. '));
+      let t = c.innerText; WORDS.forEach(([a, b]) => t = t.replace(a, b));
+      t.split(/(?<=[.!?])\s+|\n+/).map(x => x.trim()).filter(Boolean).forEach(x => { const u = new SpeechSynthesisUtterance(x); u.lang = 'ko-KR'; u.rate = 1; speechSynthesis.speak(u); });
+    });
+  };
+  secs.forEach(s => { const b = document.createElement('button'); b.className = 'say'; b.textContent = '▶ 듣기'; b.onclick = () => say(s); s.querySelector('h2').after(b); });
+  document.getElementById('sayAll').onclick = () => say(secs);
+  document.getElementById('sayStop').onclick = () => speechSynthesis.cancel();
 }
 home();
